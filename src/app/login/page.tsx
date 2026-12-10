@@ -2,6 +2,7 @@
 
 import React, { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useAuth } from "@/components/auth/AuthProvider";
 import {
   Sparkles,
   Lock,
@@ -15,6 +16,7 @@ function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const isTimeout = searchParams.get("timeout") === "true";
+  const { setUser } = useAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -40,6 +42,10 @@ function LoginForm() {
 
       if (!res.ok) {
         throw new Error(data.error || "Invalid email or password");
+      }
+
+      if (data.user) {
+        setUser(data.user);
       }
 
       router.push("/dashboard");

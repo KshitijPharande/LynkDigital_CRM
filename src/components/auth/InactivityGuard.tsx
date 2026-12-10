@@ -2,12 +2,14 @@
 
 import { useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { useAuth } from "@/components/auth/AuthProvider";
 
 const INACTIVITY_TIMEOUT_MS = 15 * 60 * 1000; // 15 minutes
 const LAST_ACTIVITY_KEY = "lynk_last_activity_timestamp";
 
 export function InactivityGuard() {
   const router = useRouter();
+  const { setUser } = useAuth();
 
   const handleLogoutDueToInactivity = useCallback(async () => {
     try {
@@ -15,11 +17,12 @@ export function InactivityGuard() {
     } catch (e) {
       console.error("Auto-logout error:", e);
     } finally {
+      setUser(null);
       localStorage.removeItem(LAST_ACTIVITY_KEY);
       router.push("/login?timeout=true");
       router.refresh();
     }
-  }, [router]);
+  }, [router, setUser]);
 
   useEffect(() => {
     // Record initial activity timestamp

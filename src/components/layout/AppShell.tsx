@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import { Sidebar } from "./Sidebar";
 import { TopNavbar } from "./TopNavbar";
 import { CurrentUser } from "@/types";
-import { useRouter } from "next/navigation";
 import { InactivityGuard } from "@/components/auth/InactivityGuard";
 import { useAuth } from "@/components/auth/AuthProvider";
 
@@ -25,20 +24,12 @@ export function AppShell({
   onOpenNewClientModal,
   onOpenLeaveModal,
 }: AppShellProps) {
-  const router = useRouter();
   const { user: authUser, logout } = useAuth();
   const currentUser = propUser || authUser;
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const handleLogout = async () => {
-    try {
-      await fetch("/api/auth/logout", { method: "POST" });
-      router.push("/login");
-      router.refresh();
-    } catch (e) {
-      console.error("Logout error:", e);
-      window.location.href = "/login";
-    }
+    await logout();
   };
 
   return (

@@ -14,6 +14,7 @@ import {
   Search,
   Sparkles,
   Calendar,
+  Trash2,
 } from "lucide-react";
 import Link from "next/link";
 import { formatDate } from "@/lib/utils";
@@ -26,6 +27,33 @@ export default function TeamPage() {
   const [selectedDept, setSelectedDept] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  const handleDeleteMember = async (member: any) => {
+    if (
+      !confirm(
+        `Remove ${member.name} (${member.email}) from the team directory? This will also delete their client assignments and leave history.`
+      )
+    ) {
+      return;
+    }
+
+    try {
+      setDeletingId(member.id);
+      const res = await fetch(`/api/team/${member.id}`, {
+        method: "DELETE",
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to delete team member");
+      }
+      setUsers((prev) => prev.filter((u) => u.id !== member.id));
+    } catch (err: any) {
+      alert(err.message || "Failed to delete team member");
+    } finally {
+      setDeletingId(null);
+    }
+  };
 
   const fetchTeam = async () => {
     try {
@@ -171,15 +199,28 @@ export default function TeamPage() {
                         </div>
                       </div>
 
-                      <span
-                        className={`text-[10px] px-2 py-0.5 rounded-md font-bold uppercase tracking-wider ${
-                          isUserAdmin
-                            ? "bg-brand-500/10 text-brand-400 border border-brand-500/20"
-                            : "bg-dark-border text-dark-muted"
-                        }`}
-                      >
-                        {user.role}
-                      </span>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span
+                          className={`text-[10px] px-2 py-0.5 rounded-md font-bold uppercase tracking-wider ${
+                            isUserAdmin
+                              ? "bg-brand-500/10 text-brand-400 border border-brand-500/20"
+                              : "bg-dark-border text-dark-muted"
+                          }`}
+                        >
+                          {user.role}
+                        </span>
+                        {isAdmin && user.id !== currentUser?.id && (
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteMember(user)}
+                            disabled={deletingId === user.id}
+                            title={`Remove ${user.name}`}
+                            className="p-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 text-rose-400 hover:text-rose-300 transition-colors disabled:opacity-50"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
                     </div>
 
                     {/* Department & Contact Info */}
