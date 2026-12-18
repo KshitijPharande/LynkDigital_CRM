@@ -15,7 +15,7 @@ import {
   Sparkles,
   LogOut,
   ChevronRight,
-  Send,
+  Target,
   X,
 } from "lucide-react";
 import { CurrentUser } from "@/types";
@@ -31,13 +31,6 @@ interface SidebarProps {
 export function Sidebar({ currentUser, onLogout, isOpen = false, onClose }: SidebarProps) {
   const pathname = usePathname();
   const isAdmin = currentUser?.role === "ADMIN";
-  const isOutreachAuthorized =
-    isAdmin ||
-    currentUser?.email?.toLowerCase().includes("kshitij") ||
-    currentUser?.designation?.toLowerCase().includes("web") ||
-    currentUser?.designation?.toLowerCase().includes("developer") ||
-    currentUser?.department?.toLowerCase().includes("web") ||
-    currentUser?.department?.toLowerCase().includes("dev");
 
   const navigationItems = [
     {
@@ -49,12 +42,12 @@ export function Sidebar({ currentUser, onLogout, isOpen = false, onClose }: Side
       visible: true,
     },
     {
-      name: "Cold Outreach",
-      href: "/outreach",
-      icon: Send,
+      name: "Lead Gen",
+      href: "/lead-gen",
+      icon: Target,
       roles: ["ADMIN", "EMPLOYEE"],
-      badge: "Zoho",
-      visible: isOutreachAuthorized,
+      badge: "Campaigns",
+      visible: true,
     },
     {
       name: "Clients & Assets",

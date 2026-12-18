@@ -33,6 +33,7 @@ model User {
   reviewedLeaves     LeaveRequest[]     @relation("AdminReviewedLeaves")
   announcements      Announcement[]
   activityLogs       ActivityLog[]
+  leadGenCampaigns   LeadGenCampaign[]  @relation("CampaignOwner")
 
   @@index([role])
   @@index([status])
@@ -214,4 +215,31 @@ model OutreachSetting {
   key       String   @id
   value     String
   updatedAt DateTime @default(now()) @updatedAt
+}
+
+// -------------------------------------------------------------
+// Lead Generation Campaigns & Workspace Assets
+// -------------------------------------------------------------
+
+model LeadGenCampaign {
+  id             String   @id @default(cuid())
+  campaignName   String
+  clientOrNiche  String   @default("General")
+  channel        String   @default("Meta Ads")
+  region         String?
+  status         String   @default("ACTIVE") // ACTIVE | PAUSED | COMPLETED | ARCHIVED
+  priority       String   @default("MEDIUM") // LOW | MEDIUM | HIGH
+  ownerId        String?
+  owner          User?    @relation("CampaignOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  googleSheetUrl String?
+  googleDriveUrl String?
+  briefDocsUrl   String?
+  landingPageUrl String?
+  targetLeads    Int?
+  notes          String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([status])
+  @@index([priority])
 }

@@ -7,6 +7,7 @@ import {
   Building2,
   CalendarDays,
   Users,
+  Target,
   X,
   ExternalLink,
   ArrowRight,
@@ -23,6 +24,7 @@ export function CommandSearchModal({ isOpen, onClose }: CommandSearchModalProps)
   const [clients, setClients] = useState<any[]>([]);
   const [calendars, setCalendars] = useState<any[]>([]);
   const [team, setTeam] = useState<any[]>([]);
+  const [campaigns, setCampaigns] = useState<any[]>([]);
 
   useEffect(() => {
     if (isOpen) {
@@ -40,6 +42,11 @@ export function CommandSearchModal({ isOpen, onClose }: CommandSearchModalProps)
       fetch("/api/team")
         .then((res) => (res.ok ? res.json() : { users: [] }))
         .then((data) => setTeam(data.users || []))
+        .catch((e) => console.error(e));
+
+      fetch("/api/lead-gen")
+        .then((res) => (res.ok ? res.json() : { campaigns: [] }))
+        .then((data) => setCampaigns(data.campaigns || []))
         .catch((e) => console.error(e));
     }
   }, [isOpen]);
@@ -86,6 +93,15 @@ export function CommandSearchModal({ isOpen, onClose }: CommandSearchModalProps)
           u.department.toLowerCase().includes(q)
       )
     : team.slice(0, 3);
+
+  const matchingCampaigns = q
+    ? campaigns.filter(
+        (c) =>
+          c.campaignName.toLowerCase().includes(q) ||
+          (c.clientOrNiche || "").toLowerCase().includes(q) ||
+          (c.channel || "").toLowerCase().includes(q)
+      )
+    : campaigns.slice(0, 3);
 
   const handleSelect = (url: string) => {
     router.push(url);
@@ -178,6 +194,37 @@ export function CommandSearchModal({ isOpen, onClose }: CommandSearchModalProps)
                     >
                       Open Sheet <ExternalLink className="w-3 h-3" />
                     </a>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Lead Gen Campaigns Section */}
+          {matchingCampaigns.length > 0 && (
+            <div>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-dark-subtle block mb-1.5 px-2">
+                Lead Gen Campaigns
+              </span>
+              <div className="space-y-1">
+                {matchingCampaigns.map((campaign) => (
+                  <div
+                    key={campaign.id}
+                    onClick={() => handleSelect("/lead-gen")}
+                    className="p-2.5 rounded-xl bg-dark-bg/60 hover:bg-dark-border/50 border border-dark-border/50 hover:border-brand-500/40 flex items-center justify-between cursor-pointer transition-all"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <Target className="w-4 h-4 text-emerald-400" />
+                      <div>
+                        <span className="font-semibold text-white">
+                          {campaign.campaignName}
+                        </span>
+                        <span className="text-dark-muted ml-2 text-[11px]">
+                          {campaign.channel} • {campaign.clientOrNiche}
+                        </span>
+                      </div>
+                    </div>
+                    <ArrowRight className="w-3 h-3 text-dark-subtle" />
                   </div>
                 ))}
               </div>

@@ -12,6 +12,7 @@ import {
   UserCheck,
   Clock,
   Filter,
+  Target,
 } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { formatDateTime } from "@/lib/utils";
@@ -42,6 +43,7 @@ export default function ActivityPage() {
   const entityFilters = [
     { label: "All Audit Events", value: "ALL" },
     { label: "Clients", value: "CLIENT" },
+    { label: "Lead Gen", value: "LEAD_GEN" },
     { label: "Calendars", value: "CALENDAR" },
     { label: "Leaves", value: "LEAVE" },
     { label: "Announcements", value: "ANNOUNCEMENT" },
@@ -51,6 +53,8 @@ export default function ActivityPage() {
     switch (type) {
       case "CLIENT":
         return <Building2 className="w-4 h-4 text-blue-400" />;
+      case "LEAD_GEN":
+        return <Target className="w-4 h-4 text-cyan-400" />;
       case "CALENDAR":
         return <CalendarDays className="w-4 h-4 text-emerald-400" />;
       case "LEAVE":
